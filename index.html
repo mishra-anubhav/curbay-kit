@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kit</title>
+<style>html,body{height:100%;margin:0;background:#000;color:#f5f5f7;font:17px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}form{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box}input{width:100%;max-width:320px;padding:14px 16px;border-radius:14px;border:1px solid #333;background:#111;color:#fff;font-size:17px;box-sizing:border-box}button{width:100%;max-width:320px;padding:14px;border-radius:14px;border:0;background:#0066FF;color:#fff;font-size:17px;font-weight:600}p{margin:0;color:#ff6b6b;min-height:22px;font-size:15px}</style></head>
+<body><form id="f" hidden><input id="p" type="password" placeholder="Password" autocomplete="current-password" autofocus><button>Open</button><p id="m"></p></form>
+<script>
+(async () => { const S = 'rEh0I0GBEvjPzgREQF6eHw==', IV = 'oLz1XEVsE7B1wHQf', K = 'curbayKitKey', f = document.getElementById('f'), m = document.getElementById('m');
+  const u8 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const open = async (key) => { const ct = new Uint8Array(await (await fetch('kit.enc', { cache: 'no-cache' })).arrayBuffer());
+    const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8(IV) }, key, ct)); document.open(); document.write(html); document.close(); };
+  const imp = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  try { const saved = localStorage.getItem(K); if (saved) return await open(await imp(u8(saved))); } catch (e) { localStorage.removeItem(K); }
+  f.hidden = false;
+  f.onsubmit = async (e) => { e.preventDefault(); m.style.color = '#999'; m.textContent = 'Opening…';
+    try { const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(document.getElementById('p').value), 'PBKDF2', false, ['deriveBits']);
+      const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: u8(S), iterations: 600000, hash: 'SHA-256' }, base, 256));
+      const key = await imp(raw); const keep = btoa(String.fromCharCode(...raw)); await open(key).then(() => { try { localStorage.setItem(K, keep); } catch (e) {} });
+    } catch (e) { m.style.color = '#ff6b6b'; m.textContent = 'Wrong password'; } };
+})();
+</script></body></html>
